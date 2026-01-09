@@ -36,14 +36,24 @@ userRouter.post("/login", async (req, res) => {
   const { email, password } = req.body;
   try {
     const user = await UserModel.find({ email });
-    console.log("user",user)
     if (user.length) {
       const token = jwt.sign({ userId: user[0]._id }, process.env.SECRET_KEY);
+      const isAdmin = user[0].email === "admin@qubit.com";
       bcrypt.compare(password, user[0].password, (err, result) => {
         if (result) {
-          res.send({ message: "logged in successfully", token, user: user[0] });
+          res.send({
+            message: "logged in successfully",
+            token,
+            user: {
+              _id: user[0]._id,
+              name: user[0].name,
+              email: user[0].email,
+              password: user[0].password,
+              isAdmin,
+            },
+          });
         } else {
-          res.send({ message: "Password not matched", error: err.message });
+          return res.status(401).send({ message: "Password not matched" });
         }
       });
     } else {

@@ -29,4 +29,15 @@ adminRouter.patch("/leaves/:id",  async (req, res) => {
   }
 });
 
+// delete a leave request
+adminRouter.delete("/leaves/:id",  async (req, res) => {
+  try {
+    const deleted = await LeaveModel.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).send({ error: "Leave request not found" });
+    res.send({ message: "Leave request deleted" });
+  } catch (error) {
+    res.status(500).send({ error: error.message });
+  }
+});
+ 
 module.exports = { adminRouter };
